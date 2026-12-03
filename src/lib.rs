@@ -49,9 +49,14 @@ impl Namelist {
 
     /// Returns true if successfull.
     pub fn remove_parameter(&mut self, parameter_name: &str) -> bool {
-        // TODO: consume and replace whitespace either side and replace with a
-        // single space. This would need to deal with comments too.
-        if let Some((start, length)) = self.find_parameter(parameter_name) {
+        // TODO: This consumes a comma and whitespace after the parameter, but not before
+        if let Some((start, mut length)) = self.find_parameter(parameter_name) {
+            for next_token in self.tokens().iter().skip(start + length) {
+                match next_token.token() {
+                    Token::Comma | Token::Whitespace(_) => length += 1,
+                    _ => break,
+                }
+            }
             let tokens = self.tokens_mut();
             tokens.drain(start..(start + length));
             true
@@ -87,6 +92,18 @@ impl Namelist {
             }
         }
         None
+    }
+
+    pub fn find_group(&self) -> Option<&str> {
+        let find_index = self
+            .tokens()
+            .iter()
+            .position(|c| matches!(c.token, Token::Ampersand))?;
+        let t = self.tokens().get(find_index + 1)?;
+        match t.token() {
+            Token::Identifier(s) => Some(s),
+            _ => None,
+        }
     }
 }
 

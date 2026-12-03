@@ -4,7 +4,7 @@ use crate::{
 };
 
 pub fn parse_namelist(tokens: Vec<LocatedToken>) -> Option<Namelist> {
-    if tokens.get(0).map(|x| x.token()) != Some(&Token::Ampersand) {
+    if tokens.first().map(|x| x.token()) != Some(&Token::Ampersand) {
         if tokens.is_empty() {
             None
         } else {
